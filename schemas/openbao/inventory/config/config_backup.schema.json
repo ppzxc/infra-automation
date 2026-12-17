@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inventory/config/config_backup",
+  "type": "object",
+  "properties": {
+    "bucket": {
+      "type": "string",
+      "minLength": 1,
+      "description": "RustFS 백업 버킷 이름."
+    },
+    "cisco_prefix": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Cisco 백업 객체 접두사(기본 cisco/)."
+    },
+    "retention_days": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "보관 일수 덮어쓰기(기본 90)."
+    }
+  },
+  "required": [
+    "bucket"
+  ],
+  "additionalProperties": false
+}

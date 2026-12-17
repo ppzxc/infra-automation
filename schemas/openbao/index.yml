@@ -12,6 +12,7 @@
 "inventory/config/host_audit": inventory/config/host_audit.schema.json
 "inventory/config/openobserve_config": inventory/config/openobserve_config.schema.json
 "inventory/config/log_review": inventory/config/log_review.schema.json
+"inventory/config/config_backup": inventory/config/config_backup.schema.json
 "secrets/assets/+/credentials/+": secrets/credential.schema.json
 "secrets/assets/+/agents": secrets/agents.schema.json
 "secrets/automation/ssh": secrets/automation_ssh.schema.json
@@ -20,6 +21,7 @@
 "secrets/services/openobserve/readonly": secrets/services/basic_auth.schema.json
 "secrets/services/rustfs/maintenance": secrets/services/access_key.schema.json
 "secrets/services/rustfs/audit_reports": secrets/services/access_key.schema.json
+"secrets/services/rustfs/config_backup": secrets/services/access_key.schema.json
 "secrets/services/alert/notify": secrets/services/alert_notify.schema.json
 "secrets/services/semaphore/inventory_read": secrets/services/token.schema.json
 "secrets/services/funa/proxy": secrets/services/funa_proxy.schema.json

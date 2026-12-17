@@ -271,7 +271,9 @@ EXPECTED_READS = {
                                                   "inventory/config/host_audit",
                                                   "secrets/services/openobserve/readonly",  # Log Review Report 조회(#558)
                                                   "inventory/config/log_review"},  # Log Review 기준 목록(#560)
-    "network_backup": COMMON | ASSETS | CRED | {"secrets/services/alert/notify"},
+    "network_backup": COMMON | ASSETS | CRED | {"secrets/services/alert/notify",
+                                                "inventory/config/config_backup",
+                                                "secrets/services/rustfs/config_backup"},
     # 원장 계열(Spec #630): 알림, GWS 키·봇 토큰. 쓰기 권한 없음. 서버 접속은 ledger-connect(로그인 Credential 포함, operators 제외).
     "ledger": COMMON | ASSETS | SSH | CRED | {"secrets/services/alert/notify"}
     | {"secrets/services/gws/directory_read", "secrets/services/forgejo/idc_access_bot"},
