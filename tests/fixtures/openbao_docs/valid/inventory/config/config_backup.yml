@@ -1,0 +1,3 @@
+bucket: config-backup-test
+cisco_prefix: cisco/
+retention_days: 90
