@@ -575,23 +575,6 @@ def o2c_host_label(column, addresses):
     return 'CASE %s %s ELSE %s END AS host_label' % (column, whens, column)
 
 
-def _group(groups, name):
-    return set((groups or {}).get(name) or [])
-
-
-def o2c_roster(groups, kind):
-    """Inventory hostnames of a roster. ``collect``: servers - Exclusion - Backup Only. ``maintenance``: servers - Exclusion."""
-    if kind not in ('collect', 'maintenance'):
-        raise ValueError('알 수 없는 로스터 종류: %s' % kind)
-    hosts = _group(groups, 'servers') - _group(groups, 'host_agents_excluded')
-    if kind == 'collect':
-        hosts -= _group(groups, 'host_agents_backup_only')
-    bad = sorted(h for h in hosts if not _HOST_RE.match(str(h)))
-    if bad:
-        raise ValueError('SQL에 넣을 수 없는 인벤토리 호스트 이름: %s' % ', '.join(bad))
-    return sorted(hosts)
-
-
 def o2c_valid_exceptions(exceptions):
     """True when every planned-stop exception has a safe ``host`` and a mandatory ``YYYY-MM-DD`` ``expires``."""
     return all(isinstance(e, dict) and _HOST_RE.match(str(e.get('host') or '')) and _DATE_RE.match(str(e.get('expires') or ''))
@@ -1219,7 +1202,7 @@ class FilterModule(object):
                 'o2c_verify_failures': o2c_verify_failures, 'o2c_verify_known': o2c_verify_known,
                 'o2c_alert_history_errors': o2c_alert_history_errors,
                 'o2c_valid_fortigate_logids': o2c_valid_fortigate_logids, 'o2c_fortigate_exclude_logids': o2c_fortigate_exclude_logids,
-                'o2c_roster': o2c_roster, 'o2c_valid_exceptions': o2c_valid_exceptions,
+                'o2c_valid_exceptions': o2c_valid_exceptions,
                 'o2c_without_exceptions': o2c_without_exceptions, 'o2c_absence_sql': o2c_absence_sql,
                 'o2c_missing_sql': o2c_missing_sql, 'o2c_app_telemetry_roster': o2c_app_telemetry_roster,
                 'o2c_missing_openbao_keys': o2c_missing_openbao_keys, 'o2c_host_addresses': o2c_host_addresses, 'o2c_host_label': o2c_host_label,
