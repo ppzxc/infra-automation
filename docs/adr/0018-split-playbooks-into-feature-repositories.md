@@ -26,3 +26,4 @@ date: 2026-11-23
 - ADR-0009(Host Audit)의 취약점 점검 부분은 대조 통과 뒤 새 저장소가 이어받는다. 이 저장소의 `docs/host_audit*.md`와 `cisco_backup`의 audit 경로는 그때 정리한다.
 - 남는 Host Audit(Asset Inventory, Log Review 서명 등)과 나머지 플레이북은 README 5.3의 순서로 차례로 나눈다.
 - 이 저장소의 3-Way Spec 검증과 테스트는 이전된 기능만큼 줄어든다.
+- (2026-12-30) OpenObserve 설정 as code는 [`ansible-openobserve-config`](https://github.com/ppzxc/ansible-openobserve-config)로 옮겼고, 운영 전환을 확인한 뒤 이 저장소의 롤·플레이북·필터·테스트를 지웠다. OpenBao 정책·스키마의 원본(`openbao/`, `schemas/openbao/`)과 통지 링크가 가리키는 `docs/runbooks/alerts.md`는 이 저장소에 남긴다. `o2c_roster` 필터는 Host Audit이 쓰므로 `filter_plugins/o2c_roster.py`로 남겼다.

@@ -6,6 +6,7 @@
 ## 2. System Boundaries & Relationship
 - **Central Control Plane (`../overseer`)**: Hosts OpenBao (SSH CA & Secrets), HashiCorp Boundary (Zero-Trust Session Proxy), PostgreSQL, and Semaphore UI (GitOps orchestrator).
 - **Target Host Automation (`infra-automation`)**: Manages the managed hosts (`servers`, `loadbalancers`). It connects hosts to the Control Plane by configuring SSH CA trust, Boundary Target metadata, and OpenTelemetry OTLP hostmetric/log pipelines.
+- **OpenObserve Configuration ([`ppzxc/ansible-openobserve-config`](https://github.com/ppzxc/ansible-openobserve-config))**: Owns the VRL functions, pipelines and alert rules applied to the OpenObserve backend. This repository ships logs and metrics to that backend and declares the OpenBao policies and schemas the other repository reads through.
 
 ## 3. Core Roles & Modules
 - **`access_security`**: Deep module unifying Zero-Trust access control (OpenBao SSH CA public key injection, AuthorizedPrincipals mapping, Boundary Worker metadata generation, and CentOS 6 fallback authentication).

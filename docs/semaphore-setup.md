@@ -1,6 +1,7 @@
-# Semaphore 셋업 가이드 (Host Agents · OpenObserve · Host Audit)
+# Semaphore 셋업 가이드 (Host Agents · Host Audit)
 
-> Semaphore UI에 Host Agents 템플릿 4개, [구성] 로그 플랫폼 설정 반영 (OpenObserve), Host Audit 템플릿 4개를 등록하는 절차다. 값은 저장소 코드 기준이며, 시크릿은 모두 OpenBao에 두고 Git에는 두지 않는다.
+> Semaphore UI에 Host Agents 템플릿 4개, Host Audit 템플릿 4개를 등록하는 절차다. 값은 저장소 코드 기준이며, 시크릿은 모두 OpenBao에 두고 Git에는 두지 않는다.
+> `[구성] 로그 플랫폼 설정 반영 (OpenObserve)` 템플릿은 Repository가 `ansible-openobserve-config`다. 등록과 실행 절차는 [그 저장소의 문서](https://github.com/ppzxc/ansible-openobserve-config/blob/main/docs/semaphore-setup.md)를 따른다. 이 문서에는 다른 템플릿과의 순서와 AppRole만 적는다.
 > OpenBao 구조와 공통 접속 모듈은 [openbao_integration.md](openbao_integration.md), 배포 내용은 [Host Agents 배포 내역서](host-agents-deploy-inventory-simple.md)를 본다.
 
 ---
@@ -174,7 +175,7 @@ https 주소의 인증서는 기본으로 검증한다. 사설 CA는 Environment
 - **호스트별 선택 키(`secrets/assets/<ns>/agents`와 Asset 문서의 `agents` 절)**: `otel_docker_metrics`(docker 메트릭), `otel_app_telemetry`(boolean, 컨테이너 앱 텔레메트리 OTLP HTTP 수신 — traces는 `app_traces` 스트림, metrics는 기존 경로. 기본 꺼짐, ADR-0012), `otel_container_logs`(docker 컨테이너 로그를 `app_logs`로 수집, 기본 꺼짐. 컨테이너가 compose에서 `json-file` 드라이버(`max-size`·`max-file`)와 `com.docker.compose.project`·`com.docker.compose.service` 라벨 전달 옵션(`logging.options.labels`)을 써야 한다. compose를 먼저 `json-file`로 전환한 뒤 Config를 실행한다: 이전 구현이 둔 rsyslog 규칙이 이때 제거되고 rsyslog가 재시작된다). 키 정의는 `schemas/openbao/`가 원본이다.
 - **Repo Maintenance**: `secrets/services/rustfs/maintenance`의 키는 모든 `backup-prod-*` 버킷에서 삭제(prune)할 권한이 있어야 한다.
 - **Host Audit 메일**: `inventory/config/host_audit`의 `mail_recipients`·`mail_sender`·`mail_sender_display_name`(선택). 주소는 개인정보라 저장소와 템플릿 Extra variables에 두지 않는다. 덮어쓰는 Extra variables는 없다: 받는 사람을 바꾸려면 문서를 고친다.
-- 읽는 문서와 정책 이름은 각 기능 문서([host_audit.md §11.4](host_audit.md#114-입력-openbao-git에는-시크릿-없음)·[§13.3](host_audit.md#133-입력-openbao-git에는-주소-없음), [backup.md](backup.md), [openobserve_config.md](openobserve_config.md) 등)가 적는다.
+- 읽는 문서와 정책 이름은 각 기능 문서([host_audit.md §11.4](host_audit.md#114-입력-openbao-git에는-시크릿-없음)·[§13.3](host_audit.md#133-입력-openbao-git에는-주소-없음), [backup.md](backup.md) 등)가 적는다.
 
 ---
 
@@ -189,7 +190,6 @@ https 주소의 인증서는 기본으로 검증한다. 사설 CA는 Environment
 | [에이전트] 수집·백업 에이전트 설정만 재적용 | `playbooks/host_agents.yml` | `--tags agents_config` | `target_hosts` | 수동 | `target_hosts`로 지정(필수). otelcol과 restic **설정 모두** 재적용(설치·repo 초기화·등록 이벤트는 하지 않음) |
 | [에이전트] 백업 에이전트만 설치와 설정 | `playbooks/host_agents.yml` | `--tags backup` | `target_hosts` | 수동 | `target_hosts`로 지정(필수), 한 번에 25%씩 (restic·resticprofile만 설치·설정) |
 | [백업] 백업 저장소 점검·정리 (매일) | `playbooks/host_agents_maintenance.yml` | (없음) | (없음) | **스케줄** (§6) | `servers`의 repo (러너에서 실행) |
-| [구성] 로그 플랫폼 설정 반영 (OpenObserve) | `playbooks/openobserve_config.yml` | (없음) | (없음) | 수동 | localhost (OpenObserve API). Silent Host 로스터를 만들려고 `servers` 인벤토리를 읽는다 |
 | [점검] 호스트 보안 점검 (월간 정기) | `playbooks/host_audit.yml` | `-e host_audit_run_kind=scheduled` | (없음 — 두지 않는다) | **스케줄** (§6) | `servers:loadbalancers:overseer` 전체 (Host Agents Exclusion 호스트 포함, `host_audit_excluded` 제외) |
 | [점검] 호스트 보안 점검 (수시 실행) | `playbooks/host_audit.yml` | (없음) | `target_hosts`, `host_audit_mail_enabled`, `host_audit_storage_enabled` | 수동 | 위와 같음. `target_hosts`로 좁힐 수 있다 |
 | [점검] 호스트 보안 점검 보고서 재발송 | `playbooks/host_audit_resend.yml` | (없음) | `host_audit_resend_run_id`, `host_audit_resend_month` | 수동 | localhost (Host Audit 버킷 → 메일) |
@@ -279,8 +279,8 @@ Semaphore v2.19의 Run 창에는 자유 형식 Extra variables 칸이 없다. Me
 
 **미리 보기**
 
-- Config와 [구성] 로그 플랫폼 설정 반영 (OpenObserve)는 CLI args에 `--check --diff`를 추가하면 바뀔 내용만 보여 준다. 별도 템플릿으로 두거나 실행할 때 추가한다.
-- **[구성] 로그 플랫폼 설정 반영 (OpenObserve)는 반영 전에 계획 전용으로 먼저 확인한다.** Semaphore에는 dry run이 없어 계획을 실행한 뒤에야 읽게 되므로, task `environment`에 `{"o2c_plan_only": true}`를 넣어 먼저 실행한다. OpenObserve를 읽고 계획(`O2C-013`)과 관리 밖 `infra-` 알림 줄(`unmanaged infra- alert on server (kept): …`)만 출력하고, 마지막에 `plan only: no changes were made`를 남긴 채 쓰기·주입 없이 정상 종료한다. 계획에서 `delete alert`가 의도한 폐기 알림뿐인지 확인한 뒤 `o2c_plan_only` 없이 다시 실행한다. 서버에서 지우는 알림은 역할 변수 `o2c_retired_alerts`에 이름이 있는 것뿐이다(접두어만으로는 지우지 않는다, [OpenObserve Config 명세](openobserve_config.md)).
+- Config는 CLI args에 `--check --diff`를 추가하면 바뀔 내용만 보여 준다. 별도 템플릿으로 두거나 실행할 때 추가한다.
+- **[구성] 로그 플랫폼 설정 반영 (OpenObserve)는 반영 전에 계획 전용(`{"o2c_plan_only": true}`)으로 먼저 확인한다.** 읽는 법은 [ansible-openobserve-config의 실행 전 확인](https://github.com/ppzxc/ansible-openobserve-config/blob/main/docs/semaphore-setup.md)을 본다.
 - Repo Maintenance를 수동으로 돌릴 때 쓸 수 있는 변수(Survey가 없으므로 API `environment`로 넘긴다):
   - `{"backup_maintenance_read_subset": "always"}`: 10% 데이터 읽기 검사를 강제
   - `{"backup_maintenance_read_subset": "never"}`: 10% 데이터 읽기 검사를 생략

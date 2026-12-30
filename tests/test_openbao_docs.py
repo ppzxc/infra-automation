@@ -324,3 +324,20 @@ def test_gws_directory_read_accepts_sa_json_stored_as_an_object():
     """소비 쪽(idc-access envload)이 객체는 json.dumps로 문자열화해 쓰므로, 객체로 둔 서비스 계정 JSON도 유효하다."""
     doc = {"sa_json": {"type": "service_account", "client_email": "fake@x", "private_key": "FAKE"}, "customer_id": "C0fake"}
     assert ov.validate_store({"secrets/services/gws/directory_read": doc}, SCHEMA_DIR) == []
+
+
+def test_the_openobserve_job_config_keys_are_schema_checked():
+    ok = {"resource_exclusions": [{"host": "ns0297", "mount": "/data", "metric": "disk"}],
+          "resource_thresholds": [{"host": "ns0300", "p2": 97, "p1": 99}], "audit_provisioning_accounts": ["deployer"]}
+    assert ov.validate_store({"inventory/config/openobserve_config": ok}, SCHEMA_DIR) == []
+    for bad in ({"resource_exclusions": [{"mount": "/data"}]}, {"resource_exclusions": [{"host": "ns1", "metric": "cpu"}]},
+                {"resource_thresholds": [{"host": "ns1", "p2": "97"}]}, {"audit_provisioning_accounts": [""]}):
+        assert ov.validate_store({"inventory/config/openobserve_config": bad}, SCHEMA_DIR), bad
+
+
+def test_the_openobserve_roster_and_alias_keys_are_schema_checked():
+    ok = {"appsec_hosts": ["ns0555"], "fortigate_syslog_roster": ["ns0556", "ns0380+ns0381"], "fortigate_device_aliases": {"example_fw": "ns0557"}}
+    assert ov.validate_store({"inventory/config/openobserve_config": ok}, SCHEMA_DIR) == []
+    for bad in ({"appsec_hosts": "ns0555"}, {"appsec_hosts": [""]}, {"fortigate_syslog_roster": [1]},
+                {"fortigate_device_aliases": ["ns0557"]}, {"fortigate_device_aliases": {"example_fw": ""}}):
+        assert ov.validate_store({"inventory/config/openobserve_config": bad}, SCHEMA_DIR), bad

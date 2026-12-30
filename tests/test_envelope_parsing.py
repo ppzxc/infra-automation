@@ -573,12 +573,11 @@ def test_probe_sets_timezone_fact_with_variable_fallback_and_warns_only_when_unr
 
 
 def test_container_error_levels_in_the_collector_mapping_match_the_alert_sql(tmp_path):
-    """error 이상으로 치는 레벨 단어는 수집기 매핑과 알림 SQL이 같아야 한다(한쪽만 바꾸면 알림이 조용히 어긋난다)."""
+    """error 이상으로 치는 레벨 단어는 수집기 매핑과 알림 SQL이 같아야 한다(한쪽만 바꾸면 알림이 조용히 어긋난다).
+
+    알림 SQL은 ansible-openobserve-config 저장소의 infra-app-log-errors 알림이다. 이 목록을 바꾸면 그쪽도 함께 바꾼다."""
     cfg, _ = _render(tmp_path, "modern", host_agents_inputs=CONTAINER_INPUTS)
     ops = [o for o in cfg["receivers"]["filelog/containers"]["operators"] if o["type"] == "severity_parser"]
     mapping = ops[0]["mapping"]
     from_collector = set(mapping["error"]) | set(mapping["fatal"])
-    defaults = (base.ROOT_DIR / "roles" / "openobserve_config" / "defaults" / "main.yml").read_text(encoding="utf-8")
-    sql = re.search(r"lower\(severity\) IN \(([^)]*)\)", defaults).group(1)
-    from_alert = set(re.findall(r"'([^']+)'", sql))
-    assert from_collector == from_alert
+    assert from_collector == {"error", "err", "severe", "fatal", "critical", "panic", "dpanic"}

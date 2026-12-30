@@ -1,6 +1,6 @@
 # OpenObserve 알림 조건 전수 비교: 업계 표준(node-mixin·SRE·벤더 권장)과 OpenObserve 평가 방식
 
-- 질문: `roles/openobserve_config/defaults/main.yml`의 `infra-` 알림 53개(기본 비활성 1개 포함)를 업계 표준 규칙과 하나씩 비교한다. 특히 OpenObserve PromQL 알림이 실제로 어떻게 평가되는지(“N분 내내” 조건이 성립하는지) 1차 출처로 확인한다. 알림마다 유지, 임계 조정, 조건 변경, 폐기 중 하나를 권고한다. **결정과 변경은 하지 않는다.** 코드·알림·서버는 그대로 두었다.
+- 질문: [`roles/openobserve_config/defaults/main.yml`](https://github.com/ppzxc/infra-automation/blob/d0a9088/roles/openobserve_config/defaults/main.yml)의 `infra-` 알림 53개(기본 비활성 1개 포함)를 업계 표준 규칙과 하나씩 비교한다. 특히 OpenObserve PromQL 알림이 실제로 어떻게 평가되는지(“N분 내내” 조건이 성립하는지) 1차 출처로 확인한다. 알림마다 유지, 임계 조정, 조건 변경, 폐기 중 하나를 권고한다. **결정과 변경은 하지 않는다.** 코드·알림·서버는 그대로 두었다.
 - 조사일: 2026-10-22
 - 기준 커밋: 저장소 `8c28825` (#314). 알림 53개 중 `infra-switch-uplink-down`은 `o2c_switch_uplinks`가 비어 있어 기본으로 만들지 않으므로 활성 알림은 52개다. 자가 시험 `infra-alert-selftest`는 비교 대상에서 뺐다.
 - 확인한 버전
@@ -9,7 +9,7 @@
   - kube-prometheus: `f71fb6c`. kubernetes-mixin: `ea8e318`.
   - OTel semantic conventions: `0eb883b`. hostmetrics receiver: 우리가 배포하는 태그 v0.161.0(modern·EL7)과 v0.119.0(EL6). 메트릭 정의는 `main` @ `2863c04`과 대조했다.
 - 방법: 업스트림 소스와 공식 문서만 근거로 썼다. OpenObserve 동작은 v1.0.4 소스를 읽어 확인했고, 이번 조사에서 운영 서버에 질의하거나 실행해 보지는 않았다. 사용자가 2026-10-22에 잰 결과(서브쿼리 무시, ns0338 발화)는 “우리 실측”으로 따로 적었다. 실측이 아니라 계산으로 낸 수치에는 **추정**이라고 붙였다.
-- 우리 쪽 문맥: `roles/openobserve_config/defaults/main.yml`(`o2c_alerts`), `filter_plugins/openobserve_config.py`(`o2c_resource_sql`, 알림 본문 조립), `roles/monitoring/defaults/main.yml`(`otel_hostmetrics_scrapers`), `roles/monitoring/templates/otelcol-contrib.yaml.j2`, [런북](../runbooks/alerts.md), [openobserve_config.md](../openobserve_config.md), [openobserve-metric-absence-alerts.md](openobserve-metric-absence-alerts.md), [host-metrics-industry-standard.md](host-metrics-industry-standard.md). 알림 정비 이력은 #297~#307이다(#307에서 스왑·메모리 압박·디스크 지연을 복합 조건으로 바꿨다).
+- 우리 쪽 문맥: [`roles/openobserve_config/defaults/main.yml`](https://github.com/ppzxc/infra-automation/blob/d0a9088/roles/openobserve_config/defaults/main.yml)(`o2c_alerts`), [`filter_plugins/openobserve_config.py`](https://github.com/ppzxc/infra-automation/blob/d0a9088/filter_plugins/openobserve_config.py)(`o2c_resource_sql`, 알림 본문 조립), `roles/monitoring/defaults/main.yml`(`otel_hostmetrics_scrapers`), `roles/monitoring/templates/otelcol-contrib.yaml.j2`, [런북](../runbooks/alerts.md), [openobserve_config.md](../openobserve_config.md), [openobserve-metric-absence-alerts.md](openobserve-metric-absence-alerts.md), [host-metrics-industry-standard.md](host-metrics-industry-standard.md). 알림 정비 이력은 #297~#307이다(#307에서 스왑·메모리 압박·디스크 지연을 복합 조건으로 바꿨다).
 
 ## 요약
 
@@ -175,7 +175,7 @@ kubernetes-mixin의 `node.rules`([kubernetes-mixin node.libsonnet][km-node])에�
 
 | 방법 | 내용 | 장점 | 제약 |
 |---|---|---|---|
-| **A. `pending_period_sec`** | 첫 일치에서 `Pending`이 되고, `now − since ≥ pending_period_sec`이면 `Firing`이 된다. 일치하지 않는 평가는 `Normal`로 기록되어 대기를 처음부터 다시 시작한다 | Prometheus `for:`와 같은 의미다. 모든 알림 유형(SQL·PromQL)에 쓸 수 있다 | ① Config 역할이 이 필드를 보내지 않는다(`filter_plugins/openobserve_config.py`의 trigger 조립). 계획 비교에도 넣어야 한다. ② 평가 한 번이 여전히 “period 안의 한 점”이므로 period를 frequency 이하로 짧게(예: period 2·frequency 1) 둬야 연속성이 촘촘해진다. ③ `Normal`이 대기를 다시 시작하는지는 코드 일부에서 추론했다. 상태 기록 경로 끝까지는 추적하지 않았다. ④ DB 마이그레이션 `m20260825_000001_add_alert_pending_period_col`로 들어온 최근 기능이다. 운영 서버에서 API 왕복(GET에 값이 남는지)과 실제 대기를 먼저 확인한다 |
+| **A. `pending_period_sec`** | 첫 일치에서 `Pending`이 되고, `now − since ≥ pending_period_sec`이면 `Firing`이 된다. 일치하지 않는 평가는 `Normal`로 기록되어 대기를 처음부터 다시 시작한다 | Prometheus `for:`와 같은 의미다. 모든 알림 유형(SQL·PromQL)에 쓸 수 있다 | ① Config 역할이 이 필드를 보내지 않는다([`filter_plugins/openobserve_config.py`](https://github.com/ppzxc/infra-automation/blob/d0a9088/filter_plugins/openobserve_config.py)의 trigger 조립). 계획 비교에도 넣어야 한다. ② 평가 한 번이 여전히 “period 안의 한 점”이므로 period를 frequency 이하로 짧게(예: period 2·frequency 1) 둬야 연속성이 촘촘해진다. ③ `Normal`이 대기를 다시 시작하는지는 코드 일부에서 추론했다. 상태 기록 경로 끝까지는 추적하지 않았다. ④ DB 마이그레이션 `m20260825_000001_add_alert_pending_period_col`로 들어온 최근 기능이다. 운영 서버에서 API 왕복(GET에 값이 남는지)과 실제 대기를 먼저 확인한다 |
 | **B. 원시 시리즈의 range 함수** | `max_over_time(system_cpu_utilization{state='idle'}[10m])` (= 10분 내내 idle이 이 값 이하). `rate()` 창을 늘린 `rate(x[30m])` (= 30분 평균) | 지금 엔진에서 동작한다. 원시 선택자는 `start` 이전 데이터를 읽는다. 이전 조사에서 `max_over_time(system_memory_usage[7d])`가 실제로 동작했다 | `rate([30m])`은 평균이지 “내내”가 아니다. `avg by()` 같은 집계 결과에는 range 함수를 걸 수 없다(서브쿼리가 필요해진다). EL6의 CPU별 시리즈는 바깥 `avg by(host_name)`으로 근사한다 |
 | **C. SQL 메트릭 알림의 `min()`** | 디스크·메모리 사용률처럼 `_timestamp`별로 값을 만든 뒤 `min(...)`으로 구간 전체를 요구한다 | 이미 운영 중이고 의미가 정확하다. 합성 레코드 검증(O2C-030~034)도 붙는다 | 게이지에만 쉽게 쓴다(`system_cpu_utilization`은 게이지라 가능하다). 누적 counter(디스크 지연)는 SQL에서 차분해야 한다. 창 함수 `lag()`가 이 버전에서 동작하는지는 확인하지 않았다 |
 | **D. `promql_multi_alert = true`** | 필터 없이 돌려 시리즈마다 마지막 값만 비교한다 | “한 점 발화”가 “마지막 값 판정”으로 바뀐다 | 지속 조건이 생기는 것은 아니다. multi 모드는 시리즈별 상태와 그룹핑 경로를 타며, 그룹핑은 비엔터프라이즈 빌드에서 꺼져 있다. OSS에서 실제 동작은 확인하지 않았다 |

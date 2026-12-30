@@ -472,3 +472,13 @@ def test_audit_rules_are_deployed_only_by_the_security_role_and_the_host_agents_
     users = [p for sub in ("tasks", "handlers", "templates") for p in (ROOT_DIR / "roles").glob(f"*/{sub}/**/*")     # 배포 코드만(defaults의 주석 언급은 제외)
              if p.is_file() and "audit.rules.j2" in p.read_text(encoding="utf-8", errors="ignore")]
     assert users and all(p.is_relative_to(ROLE) for p in users), users
+
+
+def test_the_documents_state_the_syscall_rule_limits_found_in_review():
+    sec = (ROOT_DIR / "docs" / "security.md").read_text(encoding="utf-8")
+    runbook = (ROOT_DIR / "docs" / "runbooks" / "alerts.md").read_text(encoding="utf-8")
+    assert "sudo_logs 적재 여부" in sec                      # 카나리(#436) 확인 항목
+    assert "auditctl -R" in sec and "sudo_logs" in sec and "6. 뒤" in sec   # 순서 트레이드오프
+    for doc in (sec, runbook):                                 # EL6 init 스크립트 데몬이 auid를 물려받는 오탐
+        assert "init 스크립트" in doc and "auid를 물려" in doc
+    assert "#436" in sec and "ftruncate" in sec

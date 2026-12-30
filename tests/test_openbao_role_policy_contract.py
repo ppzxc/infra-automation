@@ -21,7 +21,6 @@ ROLE_FAMILY = {
     "funa_env": "provision",
     "monitoring": "host_agents",
     "backup": "backup_maintenance",
-    "openobserve_config": "openobserve_config",
     "host_audit": "host_audit",
     "cisco_backup": "network_backup",
     "fortigate_backup": "network_backup",

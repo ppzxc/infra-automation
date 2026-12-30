@@ -42,7 +42,7 @@ Ansible과 Semaphore UI는 저장소 루트(`cwd`)를 기준으로 동작하므�
 2. **푸시·PR에서 전체 검증**
    - 푸시에는 훅이 없습니다(2026-10-28 개정). Molecule Fast Scenario(`scripts/run-molecule.sh fast`, ADR-0007)는 PR의 GitHub Actions `molecule` 잡이 돌립니다. 푸시 전에 직접 확인하려면 `make test-fast`입니다.
    - PR과 `main` push는 GitHub Actions(`.github/workflows/tests.yml`)가 `spec` job, 전체 `pytest tests/`(`slow` 포함, 6분할 matrix), `molecule` job(Fast Scenario)을 돌립니다. 푸시 전에 전체를 확인하려면 `pytest tests/ -n 4 --dist loadgroup`을 직접 실행합니다.
-   - 두 층 테스트 정책(통합 소수·필터 직접 다수)과 전환 기간 규칙은 ADR-0013을 따릅니다. 정의만 읽는 검사는 `_apply()` 통합 테스트가 아니라 공유 렌더링 테스트(`tests/test_openobserve_render.py`)에 씁니다.
+   - 두 층 테스트 정책(통합 소수·필터 직접 다수)과 전환 기간 규칙은 ADR-0013을 따릅니다. 정의만 읽는 검사는 `ansible-playbook` 통합 테스트가 아니라 공유 렌더링 테스트(예: `tests/test_security_render.py`)에 씁니다.
 3. **3-Way 명세 추적성 유지**
    - 신규 태스크나 역할 변경 시 `docs/*.md` 스펙 테이블과 `roles/*/tasks/main.yml`의 `[SPEC-ID]`, `molecule/*/verify.yml` 검증 테스트를 항상 1:1로 일치시킵니다.
 

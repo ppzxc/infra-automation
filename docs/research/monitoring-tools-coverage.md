@@ -83,7 +83,7 @@
 
 ## OpenObserve 알림과의 겹침·공백
 
-OpenObserve 기존 알림 7개(`roles/openobserve_config/defaults/main.yml`의 `o2c_alerts`): SSH 실패 급증(출발지별·호스트별), root 원격 로그인 성공, sudo 실패, 커널·디스크 오류, 로그 해석 실패율(보안·시스템) 2개. 모두 로그 기반이고 통지는 webhook → 네이버웍스입니다.
+OpenObserve 기존 알림 7개([`roles/openobserve_config/defaults/main.yml`](https://github.com/ppzxc/infra-automation/blob/d0a9088/roles/openobserve_config/defaults/main.yml)의 `o2c_alerts`): SSH 실패 급증(출발지별·호스트별), root 원격 로그인 성공, sudo 실패, 커널·디스크 오류, 로그 해석 실패율(보안·시스템) 2개. 모두 로그 기반이고 통지는 webhook → 네이버웍스입니다.
 
 | 감시 영역 | OpenObserve (현재) | Uptime Kuma (현재) | LibreNMS (현재) | 판정 |
 |---|---|---|---|---|

@@ -34,6 +34,13 @@ def test_same_xdist_group_stays_in_one_shard(tmp_path):
     assert sorted(sizes) == [0, 0, 12], sizes
 
 
+def test_every_test_entry_point_keeps_a_shared_rendering_on_one_worker():
+    root = CONFTEST.parent.parent
+    for path in ("scripts/run-fast-tests.sh", ".github/workflows/tests.yml", "Makefile"):
+        text = (root / path).read_text(encoding="utf-8")
+        assert "--dist loadgroup" in text and "worksteal" not in text, path
+
+
 CLASSIFY_SAMPLE = '''
 import pytest
 

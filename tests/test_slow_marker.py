@@ -57,11 +57,11 @@ def test_direct_subprocess_call_in_the_test_is_slow(tmp_path):
     assert "test_direct" in slow
 
 
-def test_real_openobserve_config_tests_are_all_detected():
+def test_real_backup_tests_are_detected():
     from pathlib import Path
-    slow = _slow_functions(str(Path(__file__).with_name("test_openobserve_config.py")))
-    assert "_apply" in slow
-    assert "test_first_run_creates_template_destination_function_pipeline_and_every_alert_in_dependency_order" in slow
+    slow = _slow_functions(str(Path(__file__).with_name("test_backup.py")))
+    assert {"_run", "test_profile_has_mandatory_paths_excludes_hooks_and_no_secrets"} <= slow
+    assert "test_run_command_unlocks_stale_only_then_backs_up" not in slow
 
 
 def test_helper_imported_from_a_sibling_test_module_is_followed(tmp_path):

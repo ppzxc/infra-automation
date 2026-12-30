@@ -133,7 +133,7 @@ showViewTraceBtn.value = !tracesMenuHidden && !serviceStreamsEnabled &&
 - **Global:** `ZO_COMPACT_DATA_RETENTION_DAYS` (default 3650, minimum 3) ([env vars doc][d-env]). **ns0331: `data_retention_days: 365`** (`GET /api/default/config`), so a traces stream without its own setting keeps 365 days.
 - **How the compactor applies it:** `generate_jobs()` uses `stream_settings.data_retention` when it is > 0, otherwise the global value ([compaction/retention.rs][r-retention] lines 87–97). This is already recorded in ADR-0006 (`docs/adr/0006-host-agents-otelcol-resticprofile.md` line 162). It covers trace streams too, because the loop runs over all stream types except enrichment tables and file lists.
 - `ZO_TRACES_FILE_RETENTION`/`ZO_TRACES_QUERY_RETENTION` (default `hourly`) are **partition granularity, not retention**.
-- **Where to manage it:** `roles/openobserve_config` currently manages templates, destinations, functions, pipelines and alerts, not stream settings. It is the natural home for a declarative `data_retention` on the traces stream. Because the stream appears only on first ingest (ns0331 has no traces stream today), the task has to run after the first span or tolerate a missing stream.
+- **Where to manage it:** [`roles/openobserve_config`](https://github.com/ppzxc/infra-automation/tree/d0a9088/roles/openobserve_config) currently manages templates, destinations, functions, pipelines and alerts, not stream settings. It is the natural home for a declarative `data_retention` on the traces stream. Because the stream appears only on first ingest (ns0331 has no traces stream today), the task has to run after the first span or tolerate a missing stream.
 
 ## 5. Contract snippet (for the spec)
 
