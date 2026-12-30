@@ -7,7 +7,7 @@
 
 ## TL;DR
 
-1. **Metric alerts work with both SQL and PromQL.** Set `stream_type: "metrics"`, put a metrics stream in `stream_name`, and pick either `query_condition.type: "sql"` (same body shape as our logs alerts) or `type: "promql"` (`promql` plus a required `promql_condition`). In PromQL mode `trigger_condition.threshold` counts *series*, not rows. The only code blocker on our side is that `filter_plugins/openobserve_config.py` hardcodes `stream_type: 'logs'`, `type: 'sql'` and `operator: '>='`.
+1. **Metric alerts work with both SQL and PromQL.** Set `stream_type: "metrics"`, put a metrics stream in `stream_name`, and pick either `query_condition.type: "sql"` (same body shape as our logs alerts) or `type: "promql"` (`promql` plus a required `promql_condition`). In PromQL mode `trigger_condition.threshold` counts *series*, not rows. The only code blocker on our side is that [`filter_plugins/openobserve_config.py`](https://github.com/ppzxc/infra-automation/blob/d0a9088/filter_plugins/openobserve_config.py) hardcodes `stream_type: 'logs'`, `type: 'sql'` and `operator: '>='`.
 2. **OpenObserve has no "no data" alert feature** in the opensource build. Anomaly detection is enterprise-only. **`operator: '<'` with `threshold: 1` is a trap:** zero rows count as "matched", and the alert state and history say it fired, but **the scheduler skips the notification when the payload is empty**. What does work is making the SQL itself **return one row per missing thing**:
    - **Roster form (recommended).** Generate one `UNION ALL` branch per expected host from the Ansible inventory: `SELECT 'nsXXXX' AS host_name, count(*) AS n FROM <stream> WHERE host_name = 'nsXXXX' HAVING count(*) < 1`. Live test: 21 branches over 15 minutes took about 170 ms and returned exactly the 9 silent hosts plus a fake host. No host can age out of this form.
    - **Staleness form (complement).** Use a long `period` (for example 7 days) and `GROUP BY host_name HAVING max(_timestamp) < to_unixtime(now()) * 1000000 - N`. It needs no roster, but a host silent for longer than `period` drops out and the alert quietly clears.
@@ -79,7 +79,7 @@ At test time, 9 hosts had last sent data about 21.5 hours earlier. This is the C
 
 ## 4. Recommended shapes
 
-All three are scheduled, non-realtime. The `filter_plugins/openobserve_config.py` change they need:
+All three are scheduled, non-realtime. The [`filter_plugins/openobserve_config.py`](https://github.com/ppzxc/infra-automation/blob/d0a9088/filter_plugins/openobserve_config.py) change they need:
 - `stream_type` per alert (default `logs`)
 - `operator` per alert (default `>=`)
 - for PromQL, `query_condition: {type: promql, promql, promql_condition}` instead of `sql`

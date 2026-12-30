@@ -153,7 +153,7 @@ firewalld-docker reset -f
 | 2 | `configuration-backup` | `playbooks/backup_cisco.yml`, `playbooks/backup_fortigate.yml` (`cisco_backup`, `fortigate_backup`) | 예정 |
 | 3 | `host-agents` | `playbooks/host_agents.yml`, `playbooks/host_agents_maintenance.yml` (`monitoring`, `backup`) | 예정 |
 | 4 | `provisioning` | `playbooks/site.yml`, `playbooks/provision_hosts.yml` (`common`, `security`, `access_security`, `docker_engine`, `funa_env`) | 예정 |
-| 5 | `observability-config` | `playbooks/openobserve_config.yml` (`openobserve_config`) | 예정 |
+| 5 | [`ppzxc/ansible-openobserve-config`](https://github.com/ppzxc/ansible-openobserve-config) | OpenObserve 설정 as code: VRL, 파이프라인, 통지 대상, 알림 규칙 (`openobserve_config`) | 완료 (이 저장소에서 삭제) |
 | 6 | `host-audit` (남는 부분) | Asset Inventory, Configuration Drift, Security Regression, Audit Baseline, Log Review Report, 메일·재발송 (`playbooks/host_audit.yml`, `playbooks/host_audit_resend.yml`, `playbooks/host_audit_log_review_sign.yml`) | 예정 |
 
 저장소 이름과 묶음은 vulnerability를 옮긴 뒤 다시 확인합니다. Configuration Drift는 `provisioning`과 `host-agents`의 플레이북을 check 모드로 돌리므로 마지막에 정리합니다.
@@ -206,13 +206,13 @@ firewalld-docker reset -f
 - [ ] 이 저장소에서 삭제
 - [ ] 문서 정리
 
-#### `observability-config`
-- [ ] 스펙 이슈 등록
-- [ ] 테스트 선행 작성과 기능 이전
-- [ ] Semaphore 병행 실행과 결과 대조
-- [ ] 정기 실행 전환과 전용 OpenBao AppRole 생성
-- [ ] 이 저장소에서 삭제
-- [ ] 문서 정리
+#### `ansible-openobserve-config`
+- [x] 스펙 이슈 등록 ([ppzxc/ansible-openobserve-config#1](https://github.com/ppzxc/ansible-openobserve-config/issues/1))
+- [x] 테스트 선행 작성과 기능 이전
+- [x] Semaphore 병행 실행과 결과 대조
+- [x] 실행 템플릿 전환. OpenBao AppRole은 기존 `openobserve_config`를 그대로 씁니다.
+- [x] 이 저장소에서 삭제
+- [x] 문서 정리. OpenBao 정책·스키마와 `docs/runbooks/alerts.md`는 이 저장소에 남깁니다.
 
 #### `host-audit` (남는 부분)
 - [ ] 스펙 이슈 등록. Drift가 `provisioning`·`host-agents` 저장소를 어떻게 참조할지 정합니다.

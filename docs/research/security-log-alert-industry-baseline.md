@@ -3,7 +3,7 @@
 - 질문: `security_logs`에 들어오는 로그 종류별로 업계가 표준·리더 제품에서 어떤 알림을 두는지 조사하고, 현재 `o2c_alerts`와 비교해 빈 곳을 찾는다.
 - 조사일: 2026-11-04
 - 범위: `secure`·`auth.log`(sshd·sudo·su), `audit.log`(auditd), `sudo.log`, `fail2ban.log`, `firewalld`, 포티게이트 syslog. 호스트 메트릭 알림은 [alert-conditions-industry-baseline.md](alert-conditions-industry-baseline.md)가 다룬다.
-- 방법: 1차 목록은 GitHub 저장소 트리에서 직접 읽었다(아래 "근거"). 우리 쪽은 `roles/openobserve_config/defaults/main.yml`의 알림 이름과 `roles/security/templates/audit.rules.j2`를 읽었다. 운영 서버에 질의하거나 실행하지 않았다.
+- 방법: 1차 목록은 GitHub 저장소 트리에서 직접 읽었다(아래 "근거"). 우리 쪽은 [`roles/openobserve_config/defaults/main.yml`](https://github.com/ppzxc/infra-automation/blob/d0a9088/roles/openobserve_config/defaults/main.yml)의 알림 이름과 `roles/security/templates/audit.rules.j2`를 읽었다. 운영 서버에 질의하거나 실행하지 않았다.
 - 한계: 규칙 파일의 제목·설명·등급만 읽었고 탐지 로직과 임계값은 하나씩 검증하지 않았다. Elastic은 저장소 목록을 받지 못해 문서 검색 결과로만 확인했다.
 
 ## 요약
@@ -153,4 +153,4 @@ Sigma·Splunk에서 `firewalld` 로그를 직접 해석하는 규칙은 없다(�
 - 후속 확인: [Red Hat CIS 문서](https://access.redhat.com/articles/7146814)는 RHEL 9·10이 `systemd-journald`와 `rsyslog`를 함께 실행한다고 적는다(그 문서는 `/var/log/secure` 경로를 말하지 않는다). 저널은 기본적으로 영속 저장하지 않는다. 우리 호스트가 RHEL 계열 기본 설치인지는 별개로 확인해야 한다.
 - 후속 확인: [NIST SP 800-92 원문](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-92.pdf) §2.1.2 "Audit Records"를 직접 읽었다(PDF 텍스트를 직접 추출). 위 표의 NIST 행이 그 내용이다.
 - 후속 확인: Elastic 규칙 목록은 [저장소 트리](https://github.com/elastic/detection-rules/tree/main/rules/linux)에서 이름을 받았다(§1.7). CIS 특권 명령·파일 삭제는 [ComplianceAsCode PR](https://github.com/ComplianceAsCode/content/pull/10326)과 [Tenable 감사 항목](https://www.tenable.com/audits/items/CIS_Rocky_Linux_9_v2.0.0_L2_Server.audit:3f35fd82e20045d0a4ba1e95d253fbb7)의 규칙 형태로 확인했다. CIS 벤치마크 PDF 원문은 로그인이 필요해 보지 못했다.
-- 우리 쪽: `roles/openobserve_config/defaults/main.yml`, `roles/security/templates/audit.rules.j2`, `docs/openobserve_config.md`.
+- 우리 쪽: [`roles/openobserve_config/defaults/main.yml`](https://github.com/ppzxc/infra-automation/blob/d0a9088/roles/openobserve_config/defaults/main.yml), `roles/security/templates/audit.rules.j2`, `docs/openobserve_config.md`.

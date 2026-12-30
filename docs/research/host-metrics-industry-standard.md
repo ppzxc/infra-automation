@@ -11,7 +11,7 @@
   - Google Cloud Ops Agent: `GoogleCloudPlatform/ops-agent` `master` @ `d6fa4ee`의 `apps/hostmetrics.go`, `confgenerator/built-in-config-linux.yaml`, 생성 결과 골든 파일. 사용률 계산은 `opentelemetry-operations-collector` @ `5faae1b`의 `agentmetricsprocessor`.
   - New Relic Infrastructure agent: `newrelic/infrastructure-agent` `master` @ `3bdc564`의 `pkg/metrics/**`, 공식 문서 "Default infrastructure monitoring data".
 - 방법: 업스트림 소스와 공식 문서만 근거로 썼다. 운영 서버는 조회하지 않았다. 시계열 수는 소스의 속성 정의로 계산한 **추정치**이고 실측이 아니다.
-- 우리 쪽 문맥: `roles/monitoring/defaults/main.yml`(`otel_hostmetrics_scrapers`, 간격 60s), `roles/monitoring/vars/main.yml`(버전 표), `roles/monitoring/templates/otelcol-contrib.yaml.j2`, `roles/monitoring/templates/otelcol-contrib.service.j2`, `roles/openobserve_config/defaults/main.yml`과 `filter_plugins/openobserve_config.py`(리소스 알림), ADR-0006 §2.3, [openobserve-metric-absence-alerts.md](openobserve-metric-absence-alerts.md), [host-agents-os-compat-matrix.md](host-agents-os-compat-matrix.md).
+- 우리 쪽 문맥: `roles/monitoring/defaults/main.yml`(`otel_hostmetrics_scrapers`, 간격 60s), `roles/monitoring/vars/main.yml`(버전 표), `roles/monitoring/templates/otelcol-contrib.yaml.j2`, `roles/monitoring/templates/otelcol-contrib.service.j2`, [`roles/openobserve_config/defaults/main.yml`](https://github.com/ppzxc/infra-automation/blob/d0a9088/roles/openobserve_config/defaults/main.yml)과 [`filter_plugins/openobserve_config.py`](https://github.com/ppzxc/infra-automation/blob/d0a9088/filter_plugins/openobserve_config.py)(리소스 알림), ADR-0006 §2.3, [openobserve-metric-absence-alerts.md](openobserve-metric-absence-alerts.md), [host-agents-os-compat-matrix.md](host-agents-os-compat-matrix.md).
 
 ## TL;DR
 
@@ -179,7 +179,7 @@ EL6(2.6.32)에서 이 경로가 있는지는 실기로 확인하지 않았다.
 
 - 0.119.0([`memory_scraper_linux.go`][c119-memlinux])은 `used = memInfo.Used`다. gopsutil v4.24.12([`mem_linux.go`][gopsutil-mem])에서 `Used = Total − Free − Buffers − Cached`이고, `Cached`는 이미 `SReclaimable`을 더한 값이다. 그래서 `used + free + buffered + cached = Total`이 정확히 성립한다.
 - 0.161.0([`memory_scraper_linux.go`][c161-memlinux])은 gate `receiver.hostmetricsreceiver.UseLinuxMemAvailable`(stage **beta**, 기본 켜짐, [metadata.yaml][c161-top])가 켜져 있으면 `used = Total − Available`다. 나머지 state(free, buffered, cached, slab_*)는 그대로다. 그래서 **state 합이 Total이 아니다**. 이 gate가 beta가 된 정확한 버전은 확인하지 않았다(gate는 v0.137.0에 추가, [CHANGELOG][contrib-cl]).
-- 우리 알림 `infra-memory-usage-*`([`filter_plugins/openobserve_config.py`](../../filter_plugins/openobserve_config.py) `_RESOURCE['memory']`)은 분모를 `state <> 'slab_unreclaimable'`의 합(used+free+buffered+cached+slab_reclaimable)으로 계산한다. 이 분모는 두 경로 모두에서 MemTotal과 다르고, 그 차이도 경로마다 다르다. 0.119.0에서는 Total + SReclaimable이다(SReclaimable이 cached와 slab_reclaimable에 두 번 들어간다).
+- 우리 알림 `infra-memory-usage-*`([`filter_plugins/openobserve_config.py`](https://github.com/ppzxc/infra-automation/blob/d0a9088/filter_plugins/openobserve_config.py) `_RESOURCE['memory']`)은 분모를 `state <> 'slab_unreclaimable'`의 합(used+free+buffered+cached+slab_reclaimable)으로 계산한다. 이 분모는 두 경로 모두에서 MemTotal과 다르고, 그 차이도 경로마다 다르다. 0.119.0에서는 Total + SReclaimable이다(SReclaimable이 cached와 slab_reclaimable에 두 번 들어간다).
 - 결과적으로 같은 임계값이라도 EL6과 그 밖의 호스트는 다른 양을 재고 있다. `system.memory.limit`(분모)와 `system.linux.memory.available`(분자 = limit − available)을 쓰면 세 경로에서 같은 정의가 된다. 고칠지는 이 조사의 범위 밖이다.
 
 ### 4.2 CPU 행 모양과 이미 켜진 메트릭

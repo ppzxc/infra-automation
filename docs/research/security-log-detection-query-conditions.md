@@ -17,7 +17,7 @@
 
 - Wazuh `main`(`bbd1cea999dd661483c3e5f51345385caa853319`)에는 `ruleset/rules/`가 없다. 그래서 최신 릴리스 태그 `v4.14.9`의 `ruleset/rules/0095-sshd_rules.xml`, `0020-syslog_rules.xml`, `0015-ossec_rules.xml`, `0085-pam_rules.xml`, `0280-attack_rules.xml`, `0290-firewalld_rules.xml`, `0365-auditd_rules.xml`을 읽었다.
 - Wazuh `frequency`·`timeframe` 뜻은 wazuh/wazuh-documentation 브랜치 `4.14`(`ea471550a31d883cfa669407fdaf30f99c08ad5d`)의 `source/user-manual/ruleset/ruleset-xml-syntax/rules.rst`를 따랐다. `frequency`는 "경보 전에 규칙이 일치해야 하는 횟수", `timeframe`은 초 단위 구간이다. 이 문서는 `timeframe`의 기본값을 적지 않는다. 또 `global_frequency`가 없으면 같은 에이전트(호스트)의 이벤트만 센다. 아래 Wazuh 행의 "N초에 M회"는 이 정의대로 읽은 것이다.
-- 우리 쪽 맥락: `docs/openobserve_config.md`, `roles/security/templates/audit.rules.j2`, `roles/openobserve_config/defaults/main.yml`, `roles/openobserve_config/files/vrl/security_semantics.vrl`. `docs/research/security-log-alert-industry-baseline.md`는 이 시점에 저장소에 없었다.
+- 우리 쪽 맥락: `docs/openobserve_config.md`, `roles/security/templates/audit.rules.j2`, [`roles/openobserve_config/defaults/main.yml`](https://github.com/ppzxc/infra-automation/blob/d0a9088/roles/openobserve_config/defaults/main.yml), [`roles/openobserve_config/files/vrl/security_semantics.vrl`](https://github.com/ppzxc/infra-automation/blob/d0a9088/roles/openobserve_config/files/vrl/security_semantics.vrl). `docs/research/security-log-alert-industry-baseline.md`는 이 시점에 저장소에 없었다.
 
 ### 등급 표기
 

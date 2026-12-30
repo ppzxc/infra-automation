@@ -5,6 +5,8 @@ date: 2026-10-26
 
 # 13. 테스트를 두 층으로 나눈다: 통합 테스트는 소수, 필터 직접 테스트는 다수. 커밋은 빠른 검사, 전체는 PR
 
+> **2026-12-30 개정**: OpenObserve 설정 as code를 [`ansible-openobserve-config`](https://github.com/ppzxc/ansible-openobserve-config)로 옮기면서 이 ADR이 예로 드는 `tests/test_openobserve_*.py`와 전환 기록 `docs/tests/`를 이 저장소에서 지웠다. 아래의 그 경로는 커밋 [`d0a9088`](https://github.com/ppzxc/infra-automation/tree/d0a9088/tests) 기준이다. 두 층 정책은 그대로다. 정의만 읽는 검사는 `tests/test_security_render.py`처럼 공유 렌더링 테스트에 쓴다.
+
 커밋 hook의 `pytest`가 커밋마다 약 11~12분(`-n 6`) 걸렸고, 전체 테스트(문제 정의 시점 1,485개)는 `-n 4`로 약 19분이었다. 에이전트가 시간 초과로 끊기거나 hook을 우회하게 되어 검증이 사실상 지켜지지 않았다. 원인은 `ansible-playbook`을 실행하는 테스트 파일이 19개이고, 특히 `tests/test_openobserve_config.py`가 알림 정의만 읽는 테스트에도 `_apply()`로 전체 play(약 8초)를 매번 새로 띄운다는 점이었다. callback·gathering·fact cache 설정으로는 줄지 않았다(측정함). 이 결정은 Spec #348(#349~#353)에서 구현했다.
 
 ## Decision

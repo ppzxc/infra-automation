@@ -14,9 +14,8 @@
 6. [Host Backup (`backup`)](backup.md) - restic + resticprofile 기반 호스트 설정 백업(RustFS S3), ISMS 2.9.3 표준, 중앙 Repo Maintenance 포함
 7. [Cisco IOS Switch Backup (`cisco_backup`)](cisco_backup.md) - Cisco 네트워크 스위치 `show running-config` 수집, 무결성 검증, 보관 주기 자동화 및 Semaphore UI 연동
 8. [FortiGate Backup (`fortigate_backup`)](fortigate_backup.md) - FortiGate IDC 클러스터·사무실 장비별 설정 백업(접속 대상 단위, 응답 멤버를 파일명에), 파일명 `<장비>_<멤버>_<시각>`, 90일 보관, 원격 보관·암호화 결정 (#284), 직전 백업 대비 설정 변경 감지·알림 (#286)
-9. [OpenObserve Config (`openobserve_config`)](openobserve_config.md) - 컨트롤러 전용. OpenObserve VRL ingest function(sshd/sudo 해석)·파이프라인·통지 webhook·알림 규칙(서버·스위치·방화벽 로그 알림, 방화벽은 #287, 대응 절차는 [알림 런북](runbooks/alerts.md))을 코드로 관리하고 API로 반영 (ADR-0008)
-10. [FUNA Env (`funa_env`)](funa_env.md) - FUNA Cluster 환경 값을 OpenBao에서 읽어 `/etc/funa-cluster/`의 비시크릿 파일과 소비자별 시크릿 파일(0640 root:dockermgmt)로 렌더링 (#222)
-11. [OpenBao 문서 등록·검증 도구 (`openbao_docs`)](openbao_docs.md) - `validate`(로컬 검증)·`put`(검증 후 쓰기, cas·차이 확인·참조 검사)·새 Asset 편입 순서(Credential 먼저, Endpoint 다음) (Spec #511 / Ticket-5, #516)
+9. [FUNA Env (`funa_env`)](funa_env.md) - FUNA Cluster 환경 값을 OpenBao에서 읽어 `/etc/funa-cluster/`의 비시크릿 파일과 소비자별 시크릿 파일(0640 root:dockermgmt)로 렌더링 (#222)
+10. [OpenBao 문서 등록·검증 도구 (`openbao_docs`)](openbao_docs.md) - `validate`(로컬 검증)·`put`(검증 후 쓰기, cas·차이 확인·참조 검사)·새 Asset 편입 순서(Credential 먼저, Endpoint 다음) (Spec #511 / Ticket-5, #516)
 
 ---
 
@@ -29,8 +28,9 @@
 * [Host Agents (otelcol + resticprofile) ADR-0006](adr/0006-host-agents-otelcol-resticprofile.md) - Host Agents 설치·재구성, ISMS 수집/백업 표준, OpenBao 입력(위치는 ADR-0014로 대체), CentOS 6/7 분기
 * [OpenBao 정책·AppRole 적용 도구](openbao_apply.md) - `openbao/roles.yml`·`policies/`와 `scripts/openbao_apply.py`(plan·apply), 입력 환경변수(`OPENBAO_*`), bootstrap, 운영자 해시 만드는 법 (Spec #511, #505 변경)
 * [OpenBao 문서 도구](openbao_docs.md) - `openbao_docs.py` 하위 명령별 절. Periodic Check(`check`): 점검 항목·규칙 이름·종료 코드·알림·실패 대응 (Spec #511 / Ticket-8, #519)
-* [Semaphore 셋업 가이드](semaphore-setup.md) - Key Store·Repository·Inventory·Variable Group·Host Agents/OpenObserve 템플릿·스케줄(UTC/KST) 등록 절차와 자주 겪는 문제
+* [Semaphore 셋업 가이드](semaphore-setup.md) - Key Store·Repository·Inventory·Variable Group·Host Agents 템플릿·스케줄(UTC/KST) 등록 절차와 자주 겪는 문제
 * [에이전트] 수집·백업 에이전트 설치와 설정 (전체) 배포 내역서: [Simple](host-agents-deploy-inventory-simple.md) · [Full](host-agents-deploy-inventory-full.md) - otelcol-contrib·restic·resticprofile 버전/SHA256, 호스트 변경 파일, 기본 수집 로그, 기본 백업 대상
+* [OpenObserve Config](openobserve_config.md) - `ansible-openobserve-config` 저장소로 옮긴 OpenObserve 설정(VRL·파이프라인·알림 규칙)의 안내. 통지 링크가 가리키는 [알림 런북](runbooks/alerts.md)은 이 저장소에 남아 있다
 * [Log Structuring ADR-0008](adr/0008-log-structuring-edge-envelope-central-semantics.md) - 엣지 Envelope Parsing + 중앙(OpenObserve VRL·알림) 의미 해석
 * [스위치 syslog 수신 경로 런북](runbooks/switch-syslog.md) - 스위치 syslog → syslog-ng → 파일 보관 → otelcol → OpenObserve 경로, 설정 위치와 점검 절차(#276)
 * [포티게이트 방화벽 로그 수신 런북](runbooks/fortigate-syslog.md) - 방화벽 syslog → `security_logs`(`fortigate-syslog`) 경로, 장비 쪽 로그 거름 기준, HA 멤버 구성, 점검·편입 절차(#283)
