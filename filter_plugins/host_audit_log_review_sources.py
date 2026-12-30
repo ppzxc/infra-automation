@@ -1,6 +1,6 @@
 """Log Review Report 1부 접속 위치 항목 6·7·12번 (Spec #544 / Ticket-5 #560, ADR-0015).
 
-서버 sshd 로그인 성공(``security_logs``의 ``event_action='ssh_login'``·``event_outcome='success'``, security_semantics.vrl)만 본다.
+서버 sshd 로그인 성공(``security_logs``의 ``event_action='ssh_login'``·``event_outcome='success'``, ansible-openobserve-config의 security_semantics.vrl)만 본다.
 장비 관리자 로그인은 #562 몫이다.
 
 기준은 ``ctx['settings']['sources']``(tasks/log_review.yml AUD-804가 만든다):
