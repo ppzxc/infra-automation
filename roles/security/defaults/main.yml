@@ -128,6 +128,7 @@ audit_ssh_key_accounts: >-
   + (accounts | default([]) | selectattr('name', 'defined') | selectattr('keys', 'sequence') | selectattr('keys') | selectattr('state', 'defined') | rejectattr('state', 'eq', 'absent') | map(attribute='name') | list)) | sort }}
 
 # 감시 키 -> 후보 경로. `~계정`은 stat 모듈(SEC-090)과 raw 탐지(SEC-092)가 그 계정의 홈으로 바꾼다.
+# 키를 더하면 ppzxc/ansible-openobserve-config의 o2c_audit_watch_keys에도 더한다. 빠지면 그 파일의 변경이 알림에 잡히지 않는다.
 audit_watch_key_paths:
   audit_config: "{{ audit_config_watch_paths }}"
   syslog_config: "{{ audit_syslog_watch_paths }}"

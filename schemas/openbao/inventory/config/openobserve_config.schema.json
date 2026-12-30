@@ -164,6 +164,14 @@
         }
       },
       "additionalProperties": false
+    },
+    "switch_syslog_roster": {
+      "type": "array",
+      "description": "스위치 syslog 수신 중단 감시 장비 로스터(관리번호). 비면 감시하지 않는다.",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
     }
   },
   "additionalProperties": false

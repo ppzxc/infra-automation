@@ -336,8 +336,9 @@ def test_the_openobserve_job_config_keys_are_schema_checked():
 
 
 def test_the_openobserve_roster_and_alias_keys_are_schema_checked():
-    ok = {"appsec_hosts": ["ns0555"], "fortigate_syslog_roster": ["ns0556", "ns0380+ns0381"], "fortigate_device_aliases": {"example_fw": "ns0557"}}
+    ok = {"appsec_hosts": ["ns0555"], "fortigate_syslog_roster": ["ns0556", "ns0380+ns0381"], "fortigate_device_aliases": {"example_fw": "ns0557"}, "switch_syslog_roster": ["ns0558"]}
     assert ov.validate_store({"inventory/config/openobserve_config": ok}, SCHEMA_DIR) == []
     for bad in ({"appsec_hosts": "ns0555"}, {"appsec_hosts": [""]}, {"fortigate_syslog_roster": [1]},
-                {"fortigate_device_aliases": ["ns0557"]}, {"fortigate_device_aliases": {"example_fw": ""}}):
+                {"fortigate_device_aliases": ["ns0557"]}, {"fortigate_device_aliases": {"example_fw": ""}},
+                {"switch_syslog_roster": "ns0558"}, {"switch_syslog_roster": [""]}):
         assert ov.validate_store({"inventory/config/openobserve_config": bad}, SCHEMA_DIR), bad
